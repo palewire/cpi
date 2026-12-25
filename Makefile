@@ -131,10 +131,10 @@ package-check: ## Build, install, and import PACKAGE in an isolated environment
 
 package-verify: package-check coverage ## Run package import and coverage checks
 
-docs: ## Build HTML documentation
+docs: cpi/cpi.db ## Build HTML documentation
 	$(RUN) sphinx-build -M html docs/src docs/_build
 
-docs-check: ## Build documentation and fail on warnings
+docs-check: cpi/cpi.db ## Build documentation and fail on warnings
 	$(RUN) sphinx-build -M html docs/src docs/_build -W --keep-going
 
 linkcheck: ## Check documentation links and fail on warnings
