@@ -9,6 +9,10 @@ updates:
       # (docutils 0.23) needs Python 3.12+, so Dependabot's single-version bump cannot
       # resolve while Python 3.11 is supported. uv moves it when Sphinx moves.
       - dependency-name: "docutils"
+      # soupsieve 4.0 needs Python 3.11.5 or newer, so Dependabot's single-version bump
+      # splits the lock file and gives Python 3.11.0 to 3.11.4 a very old BeautifulSoup.
+      # cpi does not import either package. Remove once Python 3.11 is dropped.
+      - dependency-name: "soupsieve"
     groups:
       python-dependencies:
         patterns: ["*"]
