@@ -1,0 +1,9 @@
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # The shared merge and review actions are meant to follow the template's
+        # main branch, so the rules can change in one place. Everything else is
+        # pinned to a commit.
+        palewire/python-open-source-template/*: ref-pin
+        "*": hash-pin
