@@ -87,17 +87,24 @@ jobs:
           persist-credentials: false
 
       - name: Create Conda environment
-        run: |
-          "$CONDA/bin/conda" create -y -n cpi "python=${{ matrix.python }}"
-          "$CONDA/bin/conda" install -y -n cpi requests click python-dateutil pandas pytest pytest-cov pytest-xdist
+        uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          activate-environment: cpi
+          channels: conda-forge
+          conda-remove-defaults: "true"
+
+      - name: Install Conda dependencies
+        shell: bash -el {0}
+        run: conda install -y requests click python-dateutil pandas pytest pytest-cov pytest-timeout pytest-xdist
 
       - name: Initialize CPI database
-        run: |
-          "$CONDA/bin/conda" run -n cpi python -c "import cpi"
+        shell: bash -el {0}
+        run: python -c "import cpi"
 
       - name: Run tests
-        run: |
-          "$CONDA/bin/conda" run -n cpi pytest -n auto --cov=cpi --cov-report term-missing tests
+        shell: bash -el {0}
+        run: pytest -n auto --cov=cpi --cov-report term-missing tests
 
   build:
     name: Build package
