@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=80", "setuptools-scm>=9"]
+requires = ["setuptools>=84.2.1", "setuptools-scm>=10.3.4"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,8 +8,9 @@ dynamic = ["version"]
 description = "Quickly adjust U.S. dollars for inflation using the Consumer Price Index (CPI)"
 readme = { file = "README.md", content-type = "text/markdown" }
 license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Ben Welsh", email = "b@palewi.re" }]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
     "click",
     "pandas",
@@ -19,10 +20,10 @@ dependencies = [
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
 ]
 
 [project.urls]
@@ -36,13 +37,12 @@ inflate = "cpi.cli:inflate"
 
 [dependency-groups]
 dev = [
-    "black",
-    "blacken-docs",
     "check-manifest",
     "check-wheel-contents",
+    "click",
     "deptry",
     "pre-commit",
-    "ruff==0.14.11",
+    "ruff==0.17.5",
     "setuptools-scm",
     "twine",
     "ty",
@@ -51,6 +51,7 @@ dev = [
 test = [
     "pytest",
     "pytest-cov",
+    "pytest-timeout",
     "pytest-xdist",
 ]
 docs = [
@@ -80,30 +81,169 @@ version_scheme = "guess-next-dev"
 local_scheme = "no-local-version"
 
 [tool.ruff]
-target-version = "py39"
-line-length = 88
+target-version = "py311"
+# pydoclint (DOC) rules are still in preview, so opt in to them by name only.
+preview = true
+
+[tool.ruff.lint]
+explicit-preview-rules = true
+select = [
+    "E",    # pycodestyle
+    "F",    # pyflakes
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions - comprehension improvements
+    "DTZ",  # flake8-datetimez - timezone-aware datetimes
+    "G",    # flake8-logging-format - logging formatting
+    "LOG",  # flake8-logging - logging best practices
+    "W",    # pycodestyle warnings
+    "I",    # isort - import sorting
+    "UP",   # pyupgrade - modern Python idioms
+    "N",    # pep8-naming - naming conventions
+    "ANN",  # flake8-annotations - type annotations
+    "YTT",  # flake8-2020 - sys.version_info checks
+    "S",    # flake8-bandit - security issues
+    "BLE",  # flake8-blind-except - blind except statements
+    "FA",   # flake8-future-annotations - future annotations
+    "ICN",  # flake8-import-conventions - import conventions
+    "PIE",  # flake8-pie - misc lints
+    "Q",    # flake8-quotes - quote consistency
+    "RSE",  # flake8-raise - raise statement improvements
+    "RET",  # flake8-return - return statement improvements
+    "SLOT", # flake8-slots - __slots__ usage
+    "SIM",  # flake8-simplify - code simplification
+    "TID",  # flake8-tidy-imports - tidy imports
+    "PTH",  # flake8-use-pathlib - pathlib usage
+    "PT",   # flake8-pytest-style - pytest conventions
+    "TC",   # flake8-type-checking - type-only imports
+    "FLY",  # flynt - f-string conversion
+    "PERF", # perflint - performance improvements
+    "RUF",  # ruff-specific rules
+    "D",    # pydocstyle - docstring style
+    "DOC201", # pydoclint - document return values
+    "DOC402", # pydoclint - document yielded values
+    "DOC403", # pydoclint - no Yields section without yield
+    "DOC501", # pydoclint - document raised exceptions
+    "DOC502", # pydoclint - no Raises section for exceptions not raised
+]
+ignore = [
+    "E501",    # Line length
+    "UP046",   # Generic class `Loader` uses `Generic` subclass instead of type parameters
+    "S101",    # Allow assert
+    "SIM103",  # Allow for True/False returns after a test
+    "SIM108",  # Don't force ternary expressions
+    "SIM117",  # Allow for nested with statements
+    "PERF401", # For for appending to a list
+    "RUF001",  # Allow for curly quotes
+    "RUF005",  # Allow for adding lists
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"cpi/errors.py" = [
+    "N818",    # CPIObjectDoesNotExist is a public name, so renaming it would break users
+]
+"cpi/models.py" = [
+    "ANN401",  # get_by_id and get_by_name return an instance of whichever subclass is called
+    "N812",    # The public `Date` alias avoids clashing with `date` arguments and attributes
+    "S608",    # SQL text is built from fixed class table names and values go in as parameters
+]
+"cpi/parsers.py" = [
+    "S608",    # SQL text is built from fixed table names in this module, never from user input
+]
+"cpi/__init__.py" = [
+    "DTZ011",  # Staleness is measured against the user's local calendar day, as before
+]
+"docs/*" = [
+    "D100",    # Sphinx settings file needs no module docstring
+    "DTZ005",  # The copyright year follows the build machine's clock
+]
+"sample.py" = [
+    "D100",    # Short example script that is run by hand
+]
+# Notebooks are generated by `make update` and are not edited by hand, so their
+# style findings are ignored rather than fixed.
+"notebooks/*" = [
+    "ANN",
+    "C408",
+    "D",
+    "E",
+    "I001",
+    "N816",
+    "PTH",
+    "RET504",
+    "UP",
+]
+"tests/*" = [
+    "D",       # Docstrings
+    "DOC",     # Docstring sections
+    "DTZ",     # Naive dates are the inputs under test
+    "ANN",     # Annotations
+    "S105",    # Possible hardcoded password
+    "S108",    # Temp directory
+]
+
+[tool.ruff.format]
+docstring-code-format = true
+# Generated by `make update`, so the formatter must not rewrite them.
+exclude = ["notebooks/*.ipynb"]
 
 [tool.pytest.ini_options]
+addopts = [
+    "--strict-config",
+    "--strict-markers",
+    "--doctest-modules",
+    "-m",
+    "not live",
+]
 pythonpath = ["."]
-testpaths = ["tests"]
+testpaths = ["tests", "scripts"]
+python_files = "test_*.py"
+timeout = 120
+xfail_strict = true
+markers = [
+    "unit: Unit tests",
+    "component: Component tests",
+    "integration: Integration tests",
+    "e2e: End-to-end tests",
+    "live: Calls the real BLS website; run with make test-live",
+]
+
+[tool.coverage.run]
+source = ["cpi"]
+branch = true
+relative_files = true
+omit = ["*/__pycache__/*"]
 
 [tool.ty.environment]
-python-version = "3.9"
+python-version = "3.11"
 
 [tool.ty.src]
 include = ["cpi"]
-exclude = ["tests/**", "build/**", ".venv/**", ".github/**", "**/__pycache__"]
+exclude = [
+    "tests/**",
+    "build/**",
+    ".venv/**",
+    ".github/**",
+    ".vscode/**",
+    "**/__pycache__",
+]
 
 [tool.ty.rules]
 invalid-argument-type = "error"
-invalid-return-type = "error"
-invalid-key = "error"
+invalid-explicit-return = "error"
+invalid-typed-dict-key = "error"
 invalid-assignment = "error"
-invalid-method-override = "error"
-unresolved-attribute = "error"
+incompatible-method-override = "error"
+missing-attribute = "error"
 possibly-missing-attribute = "error"
 missing-type-argument = "error"
 no-matching-overload = "error"
-unsound-return-statement = "error"
+unsound-return = "error"
 possibly-unresolved-reference = "warn"
 unused-ignore-comment = "error"
+
+[tool.check-manifest]
+# The database is built on first import and ignored by Git, but the package ships it.
+ignore = ["cpi/cpi.db"]

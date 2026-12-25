@@ -1,17 +1,16 @@
 import warnings
-from pathlib import Path
 from datetime import date, datetime
+from pathlib import Path
 
-import pytest
 import numpy as np
 import pandas as pd
+import pytest
 from click.testing import CliRunner
 
 import cpi
 from cpi import cli
-from cpi.models import queryone
 from cpi.errors import CPIObjectDoesNotExist
-
+from cpi.models import queryone
 
 # These global variables change with each data update.
 # They will need to be edited when the data changes, which
@@ -19,9 +18,9 @@ from cpi.errors import CPIObjectDoesNotExist
 LATEST_YEAR = 2025
 LATEST_YEAR_1950_ALL_ITEMS = 1335.863070539419
 LATEST_YEAR_1950_CUSR0000SA0 = 1335.863070539419
-LATEST_MONTH = date(2026, 8, 1)
-LATEST_MONTH_1950_ALL_ITEMS = 1425.4468085106382
-LATEST_MONTH_1950_CUSR0000SA0 = 1421.2292641429178
+LATEST_MONTH = date(2026, 11, 1)
+LATEST_MONTH_1950_ALL_ITEMS = 1429.9574468085107
+LATEST_MONTH_1950_CUSR0000SA0 = 1434.26626967248
 
 
 def test_latest_year():
@@ -114,13 +113,13 @@ def test_series_indexes():
     # Make sure we can lazy load the full database
     for series in cpi.series:
         assert len(series.indexes) > 0
-        series.latest_month
-        series.latest_year
-        series.__str__()
-        series.__dict__()
+        assert series.latest_month
+        assert series.latest_year
+        assert str(series)
+        assert series.__dict__()
         for index in series.indexes:
-            index.__str__()
-            index.__dict__()
+            assert str(index)
+            assert index.__dict__()
 
 
 def test_get_errors():
@@ -133,10 +132,8 @@ def test_get_errors():
 
 
 def test_get_value_error():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Only integers and date objects"):
         cpi.get(1900.1)
-        cpi.get(datetime.now())
-        cpi.get(3000)
 
 
 def test_inflate_years():
@@ -198,7 +195,7 @@ def test_warning():
 def test_bad_queryone():
     with pytest.raises(CPIObjectDoesNotExist):
         queryone("SELECT * FROM series WHERE id = 'FOOBAR'")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="More than one object exists"):
         queryone("SELECT * FROM series")
 
 

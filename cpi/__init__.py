@@ -1,7 +1,4 @@
-#! /usr/bin/env python
-"""
-Quickly adjust U.S. dollars for inflation using the Consumer Price Index (CPI)
-"""
+"""Quickly adjust U.S. dollars for inflation using the Consumer Price Index (CPI)."""
 
 import logging
 import numbers
@@ -58,15 +55,36 @@ items = models.Item
 
 
 def get(
-    year_or_month,
-    survey=DEFAULTS_SERIES_ATTRS["survey"],
-    seasonally_adjusted=DEFAULTS_SERIES_ATTRS["seasonally_adjusted"],
-    periodicity=DEFAULTS_SERIES_ATTRS["periodicity"],
-    area=DEFAULTS_SERIES_ATTRS["area"],
-    items=DEFAULTS_SERIES_ATTRS["items"],
-    series_id=None,
-):
-    """Returns the CPI value for a given year."""
+    year_or_month: int | date,
+    survey: str = DEFAULTS_SERIES_ATTRS["survey"],
+    seasonally_adjusted: bool = DEFAULTS_SERIES_ATTRS["seasonally_adjusted"],
+    periodicity: str = DEFAULTS_SERIES_ATTRS["periodicity"],
+    area: str = DEFAULTS_SERIES_ATTRS["area"],
+    items: str = DEFAULTS_SERIES_ATTRS["items"],
+    series_id: str | None = None,
+) -> float:
+    """Return the CPI value for a given year or month.
+
+    Args:
+        year_or_month: A year as an integer, or a month as a date.
+        survey: The name of the survey.
+        seasonally_adjusted: Whether to use the seasonally adjusted series.
+        periodicity: The name of the periodicity.
+        area: The name of the area.
+        items: The name of the items.
+        series_id: An explicit series identifier. If set, the other options
+            that describe a series are ignored.
+
+    Returns:
+        The CPI value.
+
+    Raises:
+        ValueError: If the input is neither an integer nor a date.
+
+    Examples:
+        >>> cpi.get(2020)  # doctest: +SKIP
+        258.811
+    """
     # Pull the series
     if series_id:
         # If the user has provided an explicit series id, we are going to ignore the humanized options.
@@ -85,25 +103,25 @@ def get(
         if year_or_month.day != 1:
             year_or_month = year_or_month.replace(day=1)
     else:
-        raise ValueError("Only integers and date objects are accepted.")
+        msg = "Only integers and date objects are accepted."
+        raise ValueError(msg)
 
     # Pull the value from the series by date
     return series_obj.get_index_by_date(year_or_month, period_type=period_type).value
 
 
 def inflate(
-    value,
-    year_or_month,
-    to=None,
-    survey=DEFAULTS_SERIES_ATTRS["survey"],
-    seasonally_adjusted=DEFAULTS_SERIES_ATTRS["seasonally_adjusted"],
-    periodicity=DEFAULTS_SERIES_ATTRS["periodicity"],
-    area=DEFAULTS_SERIES_ATTRS["area"],
-    items=DEFAULTS_SERIES_ATTRS["items"],
-    series_id=None,
-):
-    """
-    Returns a dollar value adjusted for inflation.
+    value: float,
+    year_or_month: int | date,
+    to: int | date | None = None,
+    survey: str = DEFAULTS_SERIES_ATTRS["survey"],
+    seasonally_adjusted: bool = DEFAULTS_SERIES_ATTRS["seasonally_adjusted"],
+    periodicity: str = DEFAULTS_SERIES_ATTRS["periodicity"],
+    area: str = DEFAULTS_SERIES_ATTRS["area"],
+    items: str = DEFAULTS_SERIES_ATTRS["items"],
+    series_id: str | None = None,
+) -> float:
+    """Return a dollar value adjusted for inflation.
 
     You must submit the value, followed by the year or month its from.
 
@@ -114,6 +132,28 @@ def inflate(
     If you'd like to adjust to a different year or month, submit it to the optional `to` keyword argument.
 
     Yearly data can only be updated to other years. Monthly data can only be updated to other months.
+
+    Args:
+        value: The dollar amount to adjust.
+        year_or_month: The year, or the month as a date, the amount is from.
+        to: The year or month to adjust to. Defaults to the latest available.
+        survey: The name of the survey.
+        seasonally_adjusted: Whether to use the seasonally adjusted series.
+        periodicity: The name of the periodicity.
+        area: The name of the area.
+        items: The name of the items.
+        series_id: An explicit series identifier. If set, the other options
+            that describe a series are ignored.
+
+    Returns:
+        The adjusted dollar value.
+
+    Raises:
+        TypeError: If a year is paired with a month.
+
+    Examples:
+        >>> cpi.inflate(100, 1980)  # doctest: +SKIP
+        380.4
     """
     # If the two dates match, just return the value unadjusted
     if year_or_month == to:
@@ -144,9 +184,8 @@ def inflate(
 
     # Make sure the two dates are the same type
     if type(year_or_month) is not type(to):
-        raise TypeError(
-            "Years can only be converted to other years. Months only to other months."
-        )
+        msg = "Years can only be converted to other years. Months only to other months."
+        raise TypeError(msg)
 
     # Otherwise, let's do the math.
     # The input value is multiplied by the CPI of the target year,
@@ -164,9 +203,8 @@ def inflate(
     return (value * target_index) / float(source_index)
 
 
-def update():
-    """
-    Updates the Consumer Price Index dataset at the core of this library.
+def update() -> None:
+    """Update the Consumer Price Index dataset at the core of this library.
 
     Requires an Internet connection.
     """

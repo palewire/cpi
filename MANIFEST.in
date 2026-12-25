@@ -6,9 +6,12 @@ include pyproject.toml
 include uv.lock
 include .python-version
 include .pre-commit-config.yaml
+include .codespell-ignore-words.txt
+include .editorconfig
+include .gitattributes
 include .secrets.baseline
 include *.py
-recursive-include .agents *.md
+recursive-include scripts *.py *.json
 recursive-include .devcontainer *
 recursive-include .github *
 recursive-include cpi *.py

@@ -3,7 +3,7 @@
   "build": {
     "dockerfile": "Dockerfile",
     "args": {
-      "VARIANT": "3.13-bookworm"
+      "VARIANT": "3.14-bookworm"
     }
   },
   "remoteUser": "vscode",

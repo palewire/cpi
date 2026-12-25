@@ -19,3 +19,7 @@ _build_html
 .venv/
 .pytest_cache/
 .mypy_cache/
+
+# Agent and worktree files
+.claude
+.env.worktree
