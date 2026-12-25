@@ -3,8 +3,8 @@
 import io
 import logging
 import sqlite3
-import typing
 from pathlib import Path
+from typing import ClassVar
 
 import pandas as pd
 import requests
@@ -19,7 +19,7 @@ class Downloader:
     """Download the latest data."""
 
     THIS_DIR: Path = Path(__file__).parent.absolute()
-    FILE_LIST: typing.List[str] = [
+    FILE_LIST: ClassVar[list[str]] = [
         "cu.area",
         "cu.item",
         "cu.period",
@@ -89,7 +89,11 @@ class Downloader:
         self.drop_file_list(self.FILE_LIST)
 
     def get_db_conn(self) -> sqlite3.Connection:
-        """Connect to db."""
+        """Connect to the database.
+
+        Returns:
+            An open connection to the local CPI database.
+        """
         db_path = self.THIS_DIR / "cpi.db"
         return sqlite3.connect(db_path)
 
@@ -118,9 +122,14 @@ class Downloader:
 
         conn.close()
 
-    def load_file_list(self, file_list: typing.List[str]) -> None:
+    def load_file_list(self, file_list: list[str]) -> None:
+        """Download raw BLS tables and load them into the database.
+
+        Args:
+            file_list: The names of the BLS files to download.
+        """
         # Download the TSVs
-        logger.debug(f"Downloading {len(file_list)} files from the BLS")
+        logger.debug("Downloading %s files from the BLS", len(file_list))
         df_list = {name: self.get_df(name) for name in file_list}
 
         # Insert the TSVs
@@ -129,14 +138,18 @@ class Downloader:
 
         # Load them one by one
         for name, df in df_list.items():
-            logger.debug(f"- {name}")
+            logger.debug("- %s", name)
             df.to_sql(name, conn, if_exists="replace", index=False)
 
         # Close connection
         conn.close()
 
-    def drop_file_list(self, file_list: typing.List[str]) -> None:
-        """Drop the raw data from BLS."""
+    def drop_file_list(self, file_list: list[str]) -> None:
+        """Drop the raw data from BLS.
+
+        Args:
+            file_list: The names of the raw tables to drop.
+        """
         logger.debug("Dropping data from SQLite database")
 
         # Connect
@@ -144,7 +157,7 @@ class Downloader:
 
         # Do tables one by one
         for name in file_list:
-            logger.debug(f"- {name}")
+            logger.debug("- %s", name)
             conn.execute(f"DROP TABLE '{name}';")
 
         # Close the connection
@@ -154,21 +167,29 @@ class Downloader:
         self.vacuum()
 
     def get_df(self, file: str) -> pd.DataFrame:
-        """Download TSV file from the BLS."""
+        """Download TSV file from the BLS.
+
+        Args:
+            file: The name of the file to download.
+
+        Returns:
+            The cleaned contents of the file.
+
+        Raises:
+            AssertionError: If the BLS does not respond successfully.
+        """
         # Download it
         url = f"https://download.bls.gov/pub/time.series/cu/{file}"
-        logger.debug(f" - {url}")
+        logger.debug(" - %s", url)
         headers = {
             "User-Agent": "b@palewi.re",
         }
         response = requests.get(url, headers=headers, timeout=30)
 
         # Make sure the response is legit
-        try:
-            assert response.ok
-        except AssertionError:
-            logger.error(f"Error downloading {url}")
-            logger.error(f"Response: {response.text}")
+        if not response.ok:
+            logger.error("Error downloading %s", url)
+            logger.error("Response: %s", response.text)
             raise AssertionError(f"Error downloading {url} - {response.text}")
 
         # Read in the contents as an io.StringIO object

@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.10", "3.11", "3.12"]
+        python: ["3.11", "3.12", "3.13", "3.14"]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,9 +70,6 @@ jobs:
       - name: Run tests
         run: make test UV_PYTHON=${{ matrix.python }}
 
-      - name: Verify data can update
-        run: uv run --python ${{ matrix.python }} python -c 'import cpi; cpi.update()'
-
       - name: Prune uv cache
         run: uv cache prune --ci
 
@@ -82,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.10", "3.11", "3.12"]
+        python: ["3.11", "3.12", "3.13", "3.14"]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -101,10 +98,6 @@ jobs:
       - name: Run tests
         run: |
           "$CONDA/bin/conda" run -n cpi pytest -n auto --cov=cpi --cov-report term-missing tests
-
-      - name: Verify data can update
-        run: |
-          "$CONDA/bin/conda" run -n cpi python -c "import cpi; cpi.update()"
 
   build:
     name: Build package

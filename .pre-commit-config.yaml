@@ -8,21 +8,31 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
-      - id: end-of-file-fixer
-      - id: check-yaml
-      - id: check-toml
-      - id: check-json
-      - id: check-added-large-files
-        args: [--maxkb=1500]
+        stages: [pre-commit]
       - id: fix-byte-order-marker
       - id: check-case-conflict
       - id: mixed-line-ending
-      - id: check-ast
       - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: check-added-large-files
+        args: [--maxkb=1500]
+        stages: [pre-commit]
+      - id: check-json
+      - id: forbid-submodules
+      - id: end-of-file-fixer
+        stages: [pre-commit]
+      - id: debug-statements
+      - id: check-ast
       - id: detect-private-key
+      - id: check-shebang-scripts-are-executable
+        stages: [pre-commit]
+      - id: check-executables-have-shebangs
+        stages: [pre-commit]
+      - id: check-symlinks
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.14.11
+    rev: v0.17.5
     hooks:
       - id: ruff
         args: [--fix]
@@ -45,13 +55,26 @@ repos:
     hooks:
       - id: detect-secrets
         args: [--baseline, .secrets.baseline]
-        exclude: ^tests/.*$
+        exclude: >
+          (?x)^(
+            tests/cassettes/.*|
+            tests/.*|
+            uv.lock|
+            package-lock.json|
+            \.github/workflows/.*\.yaml
+          )$
 
   - repo: https://github.com/codespell-project/codespell
     rev: v2.4.3
     hooks:
       - id: codespell
-        exclude: ^uv\.lock$
+        args: [--ignore-words=.codespell-ignore-words.txt]
+        exclude: >
+          (?x)^(
+            tests/cassettes/.*|
+            uv.lock|
+            .*package-lock\.json
+          )$
 
   - repo: local
     hooks:

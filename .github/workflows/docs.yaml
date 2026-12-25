@@ -33,7 +33,7 @@ jobs:
           cache-dependency-glob: "uv.lock"
 
       - name: Install Python
-        run: uv python install 3.13
+        run: uv python install 3.14
 
       - name: Install documentation dependencies
         run: make install-docs
