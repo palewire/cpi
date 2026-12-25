@@ -42,7 +42,7 @@ dev = [
     "click",
     "deptry",
     "pre-commit",
-    "ruff==0.17.5",
+    "ruff==0.17.8",
     "setuptools-scm",
     "twine",
     "ty",
